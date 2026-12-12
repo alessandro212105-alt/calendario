@@ -1,0 +1,2384 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>24 días, con el Amor de mi Vida</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #1a0b0e;
+      --bg-card: #291216;
+      --bg-card-hover: #36171d;
+      --cream: #fdf8f2;
+      --gold: #d4af37;
+      --gold-light: #f3e5ab;
+      --burgundy: #7a1c24;
+      --burgundy-dark: #5e131b;
+      --text-main: #f9f3eb;
+      --text-muted: #cbb8b0;
+      --locked-bg: rgba(255, 255, 255, 0.04);
+      --border-subtle: rgba(212, 175, 55, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(circle at top, #2d1217 0%, var(--bg-dark) 75%);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+      padding-bottom: 4rem;
+    }
+
+    #snow-canvas, #confetti-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    #snow-canvas {
+      z-index: 0;
+    }
+
+    #confetti-canvas {
+      z-index: 120;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    .subtitle-top {
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      font-size: 0.78rem;
+      color: var(--gold);
+      font-weight: 600;
+      margin-bottom: 0.65rem;
+    }
+
+    h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.2rem, 5vw, 3.6rem);
+      font-weight: 700;
+      color: var(--cream);
+      line-height: 1.15;
+      margin-bottom: 1rem;
+    }
+
+    h1 span {
+      font-style: italic;
+      color: var(--gold-light);
+    }
+
+    .intro-text {
+      max-width: 650px;
+      margin: 0 auto 1.5rem;
+      color: var(--text-muted);
+      font-size: 0.98rem;
+      line-height: 1.65;
+    }
+
+    .top-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+    }
+
+    .stats-bar {
+      display: inline-flex;
+      gap: 1rem;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle);
+      padding: 0.6rem 1.2rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      color: var(--gold-light);
+      backdrop-filter: blur(6px);
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .memories-btn {
+      background: rgba(212, 175, 55, 0.14);
+      border: 1px solid var(--gold);
+      color: var(--gold-light);
+      padding: 0.6rem 1.15rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+
+    .memories-btn:hover {
+      background: var(--gold);
+      color: #1a0b0e;
+    }
+
+    .admin-banner {
+      display: none;
+      background: rgba(212, 175, 55, 0.18);
+      border: 1px solid var(--gold);
+      color: var(--gold-light);
+      padding: 0.65rem 1rem;
+      border-radius: 12px;
+      margin: 1rem auto 0;
+      max-width: 520px;
+      font-size: 0.85rem;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .admin-banner.active {
+      display: flex;
+    }
+
+    .admin-banner button {
+      background: var(--gold);
+      color: #1a0b0e;
+      border: none;
+      padding: 0.35rem 0.75rem;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+
+    /* Cuadrícula de 24 días */
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 1rem;
+    }
+
+    @media (min-width: 768px) {
+      .calendar-grid {
+        grid-template-columns: repeat(6, 1fr);
+        gap: 1.15rem;
+      }
+    }
+
+    .day-card {
+      aspect-ratio: 1 / 1.08;
+      border-radius: 18px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+      padding: 1rem;
+      text-align: center;
+      user-select: none;
+      overflow: hidden;
+    }
+
+    .day-card:hover {
+      transform: translateY(-4px);
+      background: var(--bg-card-hover);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .day-card.locked {
+      background: var(--locked-bg);
+      border-color: rgba(255, 255, 255, 0.08);
+      opacity: 0.72;
+    }
+
+    .day-card.locked:hover {
+      transform: translateY(-2px);
+      opacity: 0.85;
+    }
+
+    .day-card.today {
+      border: 2px solid var(--gold);
+      box-shadow: 0 0 22px rgba(212, 175, 55, 0.28);
+      background: linear-gradient(145deg, #3c171e 0%, #240e12 100%);
+    }
+
+    .day-card.opened {
+      background: linear-gradient(145deg, #4b1822 0%, #2b0f14 100%);
+      border-color: rgba(212, 175, 55, 0.55);
+    }
+
+    .day-number {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.3rem;
+      font-weight: 700;
+      color: var(--cream);
+      line-height: 1;
+    }
+
+    .day-card.today .day-number {
+      color: var(--gold-light);
+    }
+
+    .day-status {
+      margin-top: 0.5rem;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .day-card.today .day-status {
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    /* Modales compartidos */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 4, 6, 0.82);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 50;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      opacity: 1;
+    }
+
+    .modal-card {
+      background: var(--cream);
+      color: #261417;
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 22px;
+      padding: 1.75rem;
+      position: relative;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.55);
+      animation: popIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.92) translateY(12px); opacity: 0; }
+      to { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 1.1rem;
+      right: 1.1rem;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(38, 20, 23, 0.08);
+      color: #261417;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+    }
+
+    .close-btn:hover {
+      background: rgba(38, 20, 23, 0.16);
+    }
+
+    .modal-day-pill {
+      display: inline-block;
+      background: var(--burgundy);
+      color: var(--cream);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 0.3rem 0.8rem;
+      border-radius: 999px;
+      margin-bottom: 0.75rem;
+    }
+
+    .modal-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.95rem;
+      font-weight: 700;
+      color: #261417;
+      line-height: 1.2;
+      margin-bottom: 1rem;
+    }
+
+    /* Reto / Pregunta con temporizador y llave secreta */
+    .challenge-box {
+      background: #ffffff;
+      border: 1.5px solid rgba(122, 28, 36, 0.2);
+      border-radius: 16px;
+      padding: 1.35rem;
+      margin-top: 0.5rem;
+      text-align: center;
+    }
+
+    .challenge-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .challenge-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1.1px;
+      color: var(--burgundy);
+      font-weight: 700;
+    }
+
+    .timer-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      background: rgba(122, 28, 36, 0.09);
+      color: var(--burgundy-dark);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+    }
+
+    .timer-badge.urgent {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .challenge-question {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #261417;
+      line-height: 1.3;
+      margin-bottom: 1rem;
+    }
+
+    .challenge-form {
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+
+    @media (min-width: 480px) {
+      .challenge-form {
+        flex-direction: row;
+      }
+    }
+
+    .challenge-input {
+      flex: 1;
+      padding: 0.8rem 1rem;
+      border-radius: 999px;
+      border: 1.5px solid #d8c7be;
+      background: #fdf8f2;
+      color: #261417;
+      font-size: 0.95rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .challenge-input:focus {
+      border-color: var(--burgundy);
+    }
+
+    .challenge-input:disabled {
+      background: #f3ece6;
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    .challenge-btn {
+      background: var(--burgundy-dark);
+      color: #ffffff;
+      border: none;
+      padding: 0.8rem 1.35rem;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.2s, transform 0.15s;
+      white-space: nowrap;
+    }
+
+    .challenge-btn:hover:not(:disabled) {
+      background: var(--burgundy);
+      transform: translateY(-1px);
+    }
+
+    .challenge-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .challenge-feedback {
+      margin-top: 0.75rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--burgundy);
+      min-height: 1.2em;
+      line-height: 1.45;
+    }
+
+    .secret-key-wrap {
+      margin-top: 0.9rem;
+      padding-top: 0.75rem;
+      border-top: 1px dashed #e6d8ce;
+      display: flex;
+      justify-content: center;
+    }
+
+    .secret-key-btn {
+      background: none;
+      border: none;
+      color: #8c6d72;
+      font-size: 0.76rem;
+      cursor: pointer;
+      text-decoration: underline;
+      font-family: inherit;
+    }
+
+    .secret-key-btn:hover {
+      color: var(--burgundy);
+    }
+
+    /* Dinámicas interactivas: Completa la frase y Minijuegos / Retos */
+    .interactive-card {
+      background: #ffffff;
+      border: 1.5px solid rgba(212, 175, 55, 0.55);
+      border-radius: 16px;
+      padding: 1.15rem 1.2rem;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 6px 18px rgba(38, 20, 23, 0.05);
+    }
+
+    .interactive-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-weight: 700;
+      color: var(--burgundy);
+      background: rgba(122, 28, 36, 0.08);
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      margin-bottom: 0.65rem;
+    }
+
+    .story-prompt {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.32rem;
+      font-weight: 700;
+      color: #261417;
+      line-height: 1.35;
+      margin-bottom: 0.75rem;
+    }
+
+    .story-textarea {
+      width: 100%;
+      min-height: 82px;
+      padding: 0.75rem 0.9rem;
+      border-radius: 12px;
+      border: 1.5px solid #d8c7be;
+      background: #fdf8f2;
+      color: #261417;
+      font-family: inherit;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .story-textarea:focus {
+      border-color: var(--burgundy);
+    }
+
+    .interactive-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-top: 0.7rem;
+      flex-wrap: wrap;
+    }
+
+    .interactive-save-btn {
+      background: var(--burgundy);
+      color: var(--cream);
+      border: none;
+      padding: 0.55rem 1.15rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .interactive-save-btn:hover {
+      background: var(--burgundy-dark);
+      transform: translateY(-1px);
+    }
+
+    .interactive-status {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #6b4b50;
+    }
+
+    .saved-story-preview {
+      margin-top: 0.8rem;
+      padding: 0.75rem 0.9rem;
+      border-radius: 12px;
+      background: #fdf8f2;
+      border-left: 3px solid var(--gold);
+      font-size: 0.9rem;
+      color: #3d2428;
+      line-height: 1.5;
+    }
+
+    .minigame-question {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #261417;
+      line-height: 1.3;
+      margin-bottom: 0.85rem;
+    }
+
+    .minigame-options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .minigame-option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 0.7rem 0.95rem;
+      border-radius: 12px;
+      border: 1.5px solid #e2d3ca;
+      background: #fdf8f2;
+      color: #261417;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .minigame-option-btn:hover:not(:disabled) {
+      border-color: var(--burgundy);
+      background: #fff5f5;
+    }
+
+    .minigame-option-btn.correct {
+      background: #dcfce7;
+      border-color: #16a34a;
+      color: #14532d;
+      font-weight: 700;
+    }
+
+    .minigame-option-btn.wrong {
+      background: #fee2e2;
+      border-color: #dc2626;
+      color: #7f1d1d;
+    }
+
+    .minigame-result {
+      margin-top: 0.85rem;
+      padding: 0.8rem 0.95rem;
+      border-radius: 12px;
+      background: rgba(212, 175, 55, 0.14);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      font-size: 0.9rem;
+      color: #3d2428;
+      line-height: 1.45;
+    }
+
+    .quick-challenge-timer {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--burgundy);
+      background: rgba(122, 28, 36, 0.08);
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      margin-bottom: 0.75rem;
+    }
+
+    .memory-user-answer {
+      background: #fdf8f2;
+      border-left: 3px solid var(--gold);
+      padding: 0.55rem 0.75rem;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.85rem !important;
+      color: #3d2428 !important;
+    }
+
+    /* Marco tipo Polaroid + Galería multifoto */
+    .polaroid-frame {
+      background: #ffffff;
+      padding: 0.75rem 0.75rem 1.15rem;
+      border-radius: 8px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+      margin-bottom: 1.25rem;
+      border: 1px solid #ece3d8;
+      position: relative;
+    }
+
+    .polaroid-frame img,
+    .polaroid-frame video {
+      width: 100%;
+      max-height: 340px;
+      object-fit: cover;
+      border-radius: 4px;
+      display: block;
+    }
+
+    .polaroid-frame iframe {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border: none;
+      border-radius: 4px;
+      display: block;
+    }
+
+    .gallery-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 0.75rem;
+      padding-top: 0.5rem;
+      border-top: 1px solid #f0e8de;
+    }
+
+    .gallery-btn {
+      background: var(--burgundy);
+      color: var(--cream);
+      border: none;
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+      font-family: inherit;
+    }
+
+    .gallery-btn:hover {
+      background: var(--burgundy-dark);
+    }
+
+    .gallery-counter {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #5c3a40;
+    }
+
+    .media-error-box {
+      background: #fee2e2;
+      border: 1px dashed #dc2626;
+      color: #991b1b;
+      padding: 1rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      text-align: center;
+    }
+
+    .modal-message {
+      font-size: 1rem;
+      line-height: 1.65;
+      color: #3d2428;
+      margin-bottom: 1.1rem;
+      white-space: pre-line;
+    }
+
+    .modal-final-quote {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1.32rem;
+      font-weight: 700;
+      color: var(--burgundy);
+      text-align: center;
+      padding: 0.85rem 1rem;
+      margin-bottom: 1.25rem;
+      background: rgba(122, 28, 36, 0.06);
+      border-left: 3px solid var(--gold);
+      border-radius: 0 12px 12px 0;
+      line-height: 1.4;
+    }
+
+    .physical-gift-box {
+      background: linear-gradient(135deg, #fff8e6 0%, #faecc8 100%);
+      border: 1.5px solid #d4af37;
+      border-radius: 14px;
+      padding: 1rem 1.15rem;
+      margin-bottom: 1.25rem;
+      display: flex;
+      gap: 0.85rem;
+      align-items: flex-start;
+    }
+
+    .physical-gift-icon {
+      font-size: 1.6rem;
+      line-height: 1;
+    }
+
+    .physical-gift-content h4 {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #7c5800;
+      margin-bottom: 0.25rem;
+    }
+
+    .physical-gift-content p {
+      font-size: 0.88rem;
+      color: #5c4305;
+      line-height: 1.45;
+    }
+
+    .spotify-embed {
+      margin-top: 0.75rem;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    /* Modal de día bloqueado */
+    .locked-modal-card {
+      background: var(--cream);
+      color: #261417;
+      width: 100%;
+      max-width: 460px;
+      border-radius: 26px;
+      padding: 2.25rem 1.75rem 2rem;
+      text-align: center;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.55);
+      animation: popIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .locked-icon-circle {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      background: rgba(122, 28, 36, 0.09);
+      color: var(--burgundy);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1.25rem;
+    }
+
+    .locked-modal-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2rem;
+      font-weight: 700;
+      color: #3d0f16;
+      line-height: 1.2;
+      margin-bottom: 0.85rem;
+    }
+
+    .locked-modal-text {
+      font-size: 0.98rem;
+      color: #5a4649;
+      line-height: 1.6;
+      margin-bottom: 0.85rem;
+    }
+
+    .locked-modal-text strong {
+      color: #261417;
+    }
+
+    .locked-modal-btn {
+      margin-top: 1rem;
+      width: 100%;
+      background: var(--burgundy-dark);
+      color: #ffffff;
+      border: none;
+      padding: 0.9rem 1.5rem;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.15s ease;
+      font-family: inherit;
+    }
+
+    .locked-modal-btn:hover {
+      background: var(--burgundy);
+      transform: translateY(-1px);
+    }
+
+    /* Galería de Recuerdos Desbloqueados */
+    .memories-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-top: 0.5rem;
+    }
+
+    .memory-item {
+      background: #ffffff;
+      border: 1px solid #ece3d8;
+      border-radius: 14px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .memory-item-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .memory-day-tag {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--burgundy);
+    }
+
+    .memory-open-btn {
+      background: rgba(122, 28, 36, 0.08);
+      color: var(--burgundy);
+      border: none;
+      padding: 0.3rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .memory-open-btn:hover {
+      background: var(--burgundy);
+      color: #fff;
+    }
+
+    .memory-item h4 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.35rem;
+      color: #261417;
+    }
+
+    .memory-item p {
+      font-size: 0.88rem;
+      color: #4d3236;
+      line-height: 1.5;
+    }
+
+    .memory-quote {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1.05rem !important;
+      color: var(--burgundy) !important;
+      font-weight: 700;
+    }
+
+    .memory-thumb {
+      width: 100%;
+      max-height: 180px;
+      object-fit: cover;
+      border-radius: 8px;
+    }
+
+    /* Toast discreto */
+    .toast {
+      position: fixed;
+      bottom: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #2b1116;
+      border: 1px solid var(--gold);
+      color: var(--cream);
+      padding: 0.75rem 1.25rem;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      z-index: 100;
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      text-align: center;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 3.5rem;
+      font-size: 0.8rem;
+      color: rgba(255, 255, 255, 0.35);
+    }
+
+    .preview-trigger {
+      background: none;
+      border: none;
+      color: rgba(255, 255, 255, 0.35);
+      text-decoration: underline;
+      cursor: pointer;
+      font-size: 0.78rem;
+      margin-top: 0.5rem;
+    }
+
+    .preview-trigger:hover {
+      color: var(--gold-light);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="snow-canvas"></canvas>
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="container">
+    <header>
+      <div class="subtitle-top">Para mi persona favorita &bull; Un diciembre contigo</div>
+      <h1>24 días, con el <span>Amor de mi Vida</span></h1>
+      <p class="intro-text">
+        Estamos en un mes muy bonito y nuestro amor se contagiará de esa magia. Cada día esconde una parte de lo que siento por ti, un amor que sigue creciendo sin parar. Abre una casilla cada día y vive lo bonito que es amar.
+      </p>
+      <div class="top-controls">
+        <div class="stats-bar">
+          <span id="current-date-label">Cargando fecha...</span>
+          <span>&bull;</span>
+          <span id="opened-counter">0 / 24 abiertos</span>
+        </div>
+        <button id="open-memories-btn" class="memories-btn">✨ Recuerdos desbloqueados</button>
+      </div>
+
+      <div id="admin-banner" class="admin-banner">
+        <span>Modo Vista Previa activo (todos los días desbloqueados)</span>
+        <button id="exit-admin-btn">Salir</button>
+      </div>
+    </header>
+
+    <main>
+      <div id="calendar-grid" class="calendar-grid"></div>
+    </main>
+
+    <footer>
+      <p>Hecho con todo mi cariño para ti</p>
+      <button id="toggle-preview-btn" class="preview-trigger">Modo Vista Previa (Admin)</button>
+    </footer>
+  </div>
+
+  <!-- Modal de contenido del día -->
+  <div id="modal-backdrop" class="modal-backdrop">
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <button id="close-modal-btn" class="close-btn" aria-label="Cerrar">&times;</button>
+      <div id="modal-day-pill" class="modal-day-pill">Día 1</div>
+      <h2 id="modal-title" class="modal-title">Título del día</h2>
+
+      <div id="modal-challenge-container"></div>
+
+      <div id="modal-body-container">
+        <div id="modal-media-container"></div>
+
+        <p id="modal-message" class="modal-message"></p>
+
+        <!-- Contenedor para Completa la historia/frase y Minijuegos/Retos -->
+        <div id="modal-interactive-container"></div>
+
+        <p id="modal-final-quote" class="modal-final-quote" style="display: none;"></p>
+
+        <div id="modal-gift-box" class="physical-gift-box" style="display: none;">
+          <div class="physical-gift-icon">🎁</div>
+          <div class="physical-gift-content">
+            <h4>Apúntate un regalito y esperalo...</h4>
+            <p id="modal-gift-text"></p>
+          </div>
+        </div>
+
+        <div id="modal-music-container" class="spotify-embed"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de día bloqueado -->
+  <div id="locked-modal-backdrop" class="modal-backdrop">
+    <div class="locked-modal-card" role="dialog" aria-modal="true">
+      <div class="locked-icon-circle">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+      </div>
+      <h3 class="locked-modal-title">Mi amor tendrás que esperar, sino le quita lo bonito</h3>
+      <p id="locked-modal-line1" class="locked-modal-text"></p>
+      <p id="locked-modal-line2" class="locked-modal-text"></p>
+      <button id="close-locked-btn" class="locked-modal-btn">Vale, esperaré con paciencia</button>
+    </div>
+  </div>
+
+  <!-- Modal de Recuerdos Desbloqueados -->
+  <div id="memories-modal-backdrop" class="modal-backdrop">
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <button id="close-memories-btn" class="close-btn" aria-label="Cerrar">&times;</button>
+      <div class="modal-day-pill">Nuestro Álbum</div>
+      <h2 class="modal-title">Recuerdos desbloqueados</h2>
+      <div id="memories-list" class="memories-list"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const CLAVE_VISTA_PREVIA = "2026";
+    const CLAVE_LLAVE_SECRETA = "0902";
+    const FORMSPREE_ENDPOINT = "https://formspree.io/f/mrpkeaev";
+
+    const DATOS_CALENDARIO = [
+      {
+        dia: 1,
+        titulo: "Empieza nuestra cuenta atrás",
+        texto: " Primer día de diciembre y contaré un recuerdo que tengo muy bonito contigo. Mirando esta foto me acuerdo que esa fue de las primeras fotos que nos hicimos, fue un día muy bonito ya que viví algo diferente a tu lado. Pasaron cosas graciosas que seguro recordarás y bueno la casi sorpresa que te doy, que te molestaste mucho eh pero mi intención fue bonita, no me salió bien porque no estabas donde debías estar, muy mal por tu parte, pero bueno queda de recuerdo eso y al menos pude pasar otro día bonito a tu lado y vivir una experiencia diferente. Qué suerte tener momentos así contigo y saber que aún nos quedan muchísimos más por vivir. Hiciste que esos días fueran especiales para mí, gracias por hacerme tan feliz desde el principio, mi amor. No hay palabras suficientes para decirte cuánto te amo, pero cada día a tu lado me confirma que eres lo mejor que me ha pasado. ",
+        fraseFinal: "Contigo descubrí que amar es tener el corazón contento y el alma en calma",
+        tipoMedia: "foto",
+        fotos: ["media/foto1.jpeg", "media/foto1.1.jpeg"],
+        archivo: "",
+        regaloFisico: false,
+        pistaRegalo: ""
+      },
+      {
+        dia: 2,
+        titulo: "Un recuerdo bonito como tú",
+        texto: "Día 2 y otro recuerdo que me encanta. Estas fotos son de un día volviendo de la playa el año pasado, cogiste mi móvil y te hiciste esas fotos. Cuando las vi me enamoré todavía más de lo hermosa que eres, porque me gusta verte tal cual eres, no hace falta que sea una foto perfecta para que me parezcas lo más bonito que he visto nunca. Qué suerte tenerte, mi amor, y seguir descubriendo cada día lo mucho que te amo.",
+        fraseFinal: "Debajo hay una canción que me recuerda a ti y del amor que te tengo",
+        tipoMedia: "foto",
+        fotos: ["media/foto2.jpeg", "media/foto2.1.jpeg"],
+        archivo: "",
+        cancionSpotify: "https://open.spotify.com/intl-es/track/6cJLfIqwh0tCKRjYM3WpZ5?si=44d46de8ad6544cb",
+        regaloFisico: false,
+        pistaRegalo: ""
+      },
+      {
+        dia: 3,
+        titulo: "Gracias por ser como eres",
+        texto: "Tercer día con esta foto en la que íbamos tan guapos, más tú que estabas hermosa como siempre. Lo que no se ve es que ese día estuvo a punto de pasar algo íntimo entre nosotros, aunque al final casi ocurre y no pudo ser…, que duro fue ese momento jejeje, pero lo que recuerdo es que me puse  mal y tú estuviste ahí a mi lado, cuidándome y pendiente a mi. Una de las cosas que más me gustan de ti es cómo te preocupas por mí y cómo me cuidas cuando lo necesito. Gracias por ser así, te amo muchísimo.",
+        fraseFinal: "Ahora dime tú, que es lo que más te gusta de mi...",
+        tipoMedia: "foto",
+        fotos: ["media/foto3.jpeg"],
+        archivo: "",
+        cancionSpotify: "",
+        regaloFisico: false,
+        pistaRegalo: ""
+      },
+      {
+        dia: 4,
+        titulo: "Tú",
+        texto: "Cuarto día y hoy toca un recuerdo de un día cualquiera que, simplemente por estar contigo, se volvió especial. Mirando esta me acuerdo de lo mucho que me gustas, tu forma de ser, cómo encajamos y lo bonito que se siente tenerte tan cerca, hasta lo más sencillo a tu lado tiene un encanto especial. Eres tan especial para mi, eres lo mejor de mi vida, a veces pienso y te miro y digo que suerte de tener a una mujer tan hermosa, maravillosa, perfecta y unica a mi lado.",
+        fraseFinal: "de todos los días que hemos pasado juntos, ¿cuál es el que más te ha gustado? Te amo, mi vida.",
+        tipoMedia: "foto",
+        fotos:["media/foto4.jpeg"],
+        archivo: "",
+        cancionSpotify: "",
+        regaloFisico: false,
+        pistaRegalo: ""
+      },
+      {
+        dia: 5,
+        titulo: "¡Por fin nos vemos!",
+        retoPregunta: "Para abrir el día 5, responde: En febrero te hice algunas cosas que te di, en la tabla grande con el corazón puse unas palabras, ¿qué palabras eran? Si no respondes en 20 segundos no podrás ver lo de hoy",
+        respuestasValidas: ["juntos por siempre","Juntos por siempre", "Juntos por Siempre"],
+        tiempoLimiteSegundos: 20,
+        texto: "Quinto día de diciembre y ya llega el primer sábado del mes. Me encanta pensar que en este día podré disfrutar ya que por fin te veré o eso espero que pase. A veces la semana se hace larga y llena de cosas por hacer, pero saber que estás ahí y que podemos compartir ratos juntos lo cambia todo. Hoy quiero que sientas lo importante que eres para mí y lo mucho que me alegra cada paso que damos en nuestra relación tan bonita que tenemos. Siento que eres la luz de mís días, no me imagino estar un día sin ti, te lo digo muy enserio tu eres lo más importante en mi vida. Mi amor tu sabes que mi corazón es tuyo y siempre lo será y hasta el final de mis días tu serás el amor de mi vida.",
+        fraseFinal: "Hoy toca regalito, que será...",
+        tipoMedia: "foto",
+        archivo: "media/foto5.jpeg",
+        cancionSpotify: "",
+        regaloFisico: true,
+        pistaRegalo: "Mi amor como eres tan maravillosa, te mereces un regalito."
+      },
+      {
+        dia: 6,
+        titulo: "Tu forma de ser",
+        texto: "Día 6 y hoy quiero hablar de algo que me fascina de ti y que no siempre te digo lo suficiente. Admiro muchísimo tu forma de ser, tu corazón y la manera en la que afrontas las cosas que te importan. Eres auténtica mi amor y estar contigo es un regalo que me dió la vida.",
+        fraseFinal: "Eres esa locura preciosa de la que jamás me arrepentiría.",
+        tipoMedia: "foto",
+        archivo: "media/foto6.jpeg",
+        cancionSpotify: "",
+        regaloFisico: false,
+        pistaRegalo: ""
+      },
+      {
+        dia: 7,
+        titulo: "Día 7 de diciembre",
+        texto: "Ya llevamos una semana y cada día me doy más cuenta de lo mucho que me importas. Hoy toca recordar un poco las cosas y me encanta todo lo que hemos construido y cada recuerdo que guardo contigo y pensando en la suerte que tengo de compartir mi tiempo contigo, cada momento contigo ha merecido la pena y lo que nos queda por vivir me hace aún más feliz.",
+        fraseFinal: "Un motivo más para recordarte que eres lo mejor que me ha pasado. Te amo muchísimo.",
+        tipoMedia: "foto",
+        archivo: "media/foto7.jpeg",
+        cancionSpotify: "",
+        regaloFisico: false,
+        pistaRegalo: ""
+      },
+      {
+        dia: 8,
+        titulo: "Siempre juntos",
+        texto: "Ver estas fotos de tu cumpleaños me hace recordar lo especial que fue estar a tu lado ese día. Qué bonito ver lo hermosa que estabas aquel día y sentir que sigo teniendo la misma suerte de poder amarte y acompañarte. Ojalá sigamos juntos en muchos más cumpleaños, días tranquilos o estar en el banco, pero siempre juntos, porque al final no importa el lugar ni el plan, sino que seas tú. Te amo con locura, mi amor. Gracias por ser mi persona favorita hoy y siempre. Y aún recuerdo lo que tuve que hacer ese día para que todo salga bien, que tambien casi lo hago mal pero bueno salió todo bien y fuiste muy feliz y eso es lo que más importó.",
+        fraseFinal: "No hace falta nada más si te tengo junto a mí",
+        tipoMedia: "foto",
+        fotos: ["media/foto8.jpeg", "media/foto8.1.jpeg"],
+        archivo: "",
+        cancionSpotify: "",
+        regaloFisico: false,
+        pistaRegalo: ""
+      },
+      {
+        dia: 9,
+        titulo: "Un poco de lo que siento",
+        texto: "A veces no solo hace falta demostrar el amor en las palabras, sino en cosas que te hacen sonreír cuando piensas en la otra persona. En cada pensamiento estás tú, cada recuerdo que tenemos hace que mi amor por ti sea más fuerte, es que de verdad haz hecho que hasta lo más mínimo para mí sea lo mejor. Siempre diré que me hiciste cambiar, ahora en ti tengo un motivo más para ser feliz. Suelo pensar en lo que nos pueda deparar la vida y en cada pensamiento solo quiero que estes a mi lado, con eso seguiría siendo el más feliz, y pretengo que tambien lo seas, porque si hay algo en lo que más me preocupo, es en hacer que seas feliz, porque siempre te lo digo, te mereces eso por ser una grandiosa mujer. A mi me gustaría poder pasar el resto de mi vida contigo porque se que eres la indicada para estar junto a mi, te veo a los ojos y me sorprendo de la belleza que tienes en todo sentido y tengo muy claro que quiero que seas tu la mujer de mi vida, y ya lo eres pero quiero cumplir todo lo que alguna vez hemos dicho y pensado. Nuestra relación es hermosa y se que iremos mejorando, y haré que siempre seas feliz. Mi amor en pocas palabras quiero que lo nuestro sea un por siempre, te amo infinito mi amor. Ahora te dire algunas cositas, que me gustan de ti. \n\n1. Cada vez que me das un abrazo y puedo sentir todo el amor que te tengo. \n\n2. Lo especial que haces que sea cualquier momento, porque solo con tu presencia haces que hasta lo más simple sea lo más bonito.\n\n3. Lo pendiente que estas de todo, te preocupas de todo y eso me encanta, me demuestras que te importo. Y hoy hacemos un mes más y espero que sea uno de los muchos que nos quedan. Espera el mensaje que te enviaré.",
+        fraseFinal: "Ojalá nunca nos falten motivos para seguir eligiéndonos. Te amo muchísimo mi amor.",
+        tipoMedia: "foto",
+        archivo: "media/foto9.jpeg",
+        cancionSpotify: "",
+        regaloFisico: false,
+        pistaRegalo: ""
+      },
+      {
+        dia: 10,
+        titulo: "Día 10 de diciembre",
+        texto: "A veces me doy cuenta de que cuando estoy contigo saco una versión distinta de mí, tu sabes como soy, muy callado, siempre serio y bueno contigo ya no soy así, en su momento si lo fui pero fui cambiando y eso es por ti. Yo siempre he pensado que he necesitado de mucha confianza para mostrarme como soy realmente y es algo que me cuesta encontrar, pero contigo fue diferente. No sé exactamente en qué momento ocurrió, pero se que fue por el amor que fue apareciendo dentro de mi. Y ahora soy tal cual como soy, no necesito fingir, y todo esto es por ti, tu haz hecho que yo sea así y eso algo que siempre te agradeceré. Ahora a tu lado me siento más feliz, más atento y con más ganas de cuidar lo que me importa. Gracias por esas cosas, y por esto yo se que tu eres la mujer perfecta, mi otra mida, mi media naranaja, mi amor para mi eres el amor de mi vida y eres la dueña de mi corazón. Te amo infinitamente infinito mi vida. Ahora tendrás que completar algo y a ver que respondes eh. ",
+        completaFrase: {
+          etiqueta: "Completa la frase mi amor",
+          inicio: "Siempre sonrío cuando me acuerdo de aquella vez que...",
+          placeholder: "Escribe tu recuerdo..."
+        },
+        fraseFinal: "",
+        tipoMedia: "foto",
+        archivo: "media/foto10.jpeg",
+        cancionSpotify: "",
+        regaloFisico: false,
+        pistaRegalo: ""
+      },
+      {
+        dia: 11,
+        titulo: "Tu",
+        texto: "Me encanta decirte lo que pienso, cuanto te amo, lo que eres para mí y más cosas, pero esta vez quiero que digas lo que piensas tu, son preguntas normales y bueno queria hacer algo diferente hoy. Tú sabes que para mí eres la mujer de mis sueños, la mujer que estará conmigo hasta mis ultimos días, te amo muchísimo mi amor. Y por cierto las fotos son de la playa, de la primera vez que fuimos, me vienen bonitos recuerdos, lo pasé muy bien esos días y me encantaron, espero que el verano que viene se repita y volvamos a pasarlo tan bien. Eres lo mejor de mi vida, hiciste que pueda disfrutar de un verano y que sea feliz. Gracias por esos momentos, te amo mi amor y a ver dime lo que más te gusto de esos días, pero de la primera vez que fuimos eh. ",
+        minijuego: {
+          tipo: "test",
+          etiqueta: "Preguntitas",
+          sinCorrecta: true,
+          preguntas: [
+            {
+              pregunta: "¿Qué es lo que más te gusta de cómo estamos??",
+              opciones: ["La confianza que tenemos", "La forma que nos demostramos el amor", "La felicidad que hay en la relación"]
+            },
+            {
+              pregunta: "Del 1 al 10 cuanto me amas",
+              opciones: ["10 bueno 9,99", "3 me caes mal", "no hay un numero para el amor que te tengo (esta no vale)"]
+            },
+            {
+              pregunta: "Si tuvieras que recordar un detalle de estos días, ¿cuál sería?, me tendras que decir que cosa depende que elijas",
+              opciones: ["Una conversación que se alargó más de la cuenta", "Un abrazo o beso", "Algo que te hizo gracia"]
+            },
+            {
+              pregunta: "¿Qué es lo que más valoras de los ratos que pasamos juntos?",
+              opciones: ["Sentirme bien, tranquila y en confianza", "Reir y ser feliz", "Que cualquier plan pequeño se vuelva especial"]
+            },
+            {
+              pregunta: "¿Qué quieres que pase en el futuro?",
+              opciones: ["Tener una familia contigo", "Te dejare y me reire de ti", "Que pase lo que sea pero a tu lado"]
+            },
+            {
+              pregunta: "¿Quién ama más al otro?",
+              opciones: ["Yo te amo más (no tanto como tu)", "Tu me amas más", "No te amo, solo me amas tu"]
+            }
+          ],
+          mensajeFinal: "Te amo mi amor"
+        },
+        fraseFinal: "",
+        tipoMedia: "foto",
+        fotos: ["media/foto11.1.jpeg", "media/foto11.jpeg"],
+        archivo: "",
+        cancionSpotify: "",
+        regaloFisico: false,
+        pistaRegalo: ""
+      },
+      {
+        dia: 12,
+        titulo: "Eres hermosa",
+        texto: "Hoy otra foto igual que aparece en mi galería de la nda y cuando me doy cuenta de una cosa, que eres preciosa. Me gusta tu cara, tu sonrisa, tus expresiones, todo de ti me gusta, me encantas en todo sentido. Tienes una belleza que no necesita de nada y cada vez que te miro me vuelves a enamorar un poco más. Eres guapa hasta cuando ni siquiera lo intentas y haces que todo parezca más bonito, que es otra cosa hermosa que tienes, tu forma de ser. Es un lujo poder mirarte y sentir que estoy con alguien tan hermosa por dentro y por fuera. Por eso hoy quería dedicarte este día, simplemente para que sepas que te admiro y lo feliz que me hace tenerte a mi lado, me encanta mirarte, me encanta lo que siento contigo y me encanta tenerte en mi vida. Te amo con todo mi corazón.",
+        fraseFinal: "Contigo lo tengo todo, sin ti no tengo nada...",
+        tipoMedia: "foto",
+        archivo: "media/foto12.1.jpeg",
+        cancionSpotify: "",
+        regaloFisico: false,
+        pistaRegalo: ""
+      },
+      {
+        dia: 13,
+        titulo: "Día 13 de diciembre",
+        texto: "Hoy no vale pensar demasiado: tienes un reto express de 15 segundos antes de seguir con tu día.",
+        minijuego: {
+          tipo: "reto",
+          etiqueta: "⚡ Reto rápido",
+          consigna: "Tienes 15 segundos para mandarme por WhatsApp una foto de lo que tienes justo delante ahora mismo (o un selfie rápido).",
+          segundos: 15,
+          mensajeCompletado: "¡Reto cumplido! Ahora ya puedes presumir de reflejos."
+        },
+        fraseFinal: "",
+        tipoMedia: "ninguno",
+        archivo: "",
+        cancionSpotify: "",
+        regaloFisico: false,
+        pistaRegalo: ""
+      },
+      {
+        dia: 14,
+        titulo: "Día 14 de diciembre",
+        texto: "Tu mensaje personalizado para el día 14.",
+        fraseFinal: "",
+        tipoMedia: "foto",
+        fotos: ["media/dia14-1.jpg", "media/dia14-2.jpg"],
+        archivo: "",
+        cancionSpotify: "",
+        regaloFisico: false,
+        pistaRegalo: ""
+      },
+      {
+        dia: 15,
+        titulo: "Día 15 de diciembre",
+        texto: "Seguimos escribiendo nuestra historia juntos. Completa esta frase para dejar guardado un deseo o plan nuestro.",
+        completaFrase: {
+          etiqueta: "✍️ Completa nuestra historia",
+          inicio: "Un plan que me encantaría hacer contigo antes de que acabe el año es...",
+          placeholder: "Escribe aquí tu plan ideal..."
+        },
+        fraseFinal: "",
+        tipoMedia: "ninguno",
+        archivo: "",
+        cancionSpotify: "",
+        regaloFisico: false,
+        pistaRegalo: ""
+      },
+      {
+        dia: 16,
+        titulo: "Día 16 de diciembre",
+        texto: "Tu mensaje personalizado para el día 16.",
+        fraseFinal: "",
+        tipoMedia: "ninguno",
+        archivo: "",
+        cancionSpotify: "",
+        regaloFisico: false,
+        pistaRegalo: ""
+      },
+      {
+        dia: 17,
+        titulo: "Día 17 de diciembre",
+        texto: "Tu mensaje personalizado para el día 17.",
+        fraseFinal: "",
+        tipoMedia: "ninguno",
+        archivo: "",
+        cancionSpotify: "",
+        regaloFisico: false,
+        pistaRegalo: ""
+      },
+      {
+        dia: 18,
+        titulo: "Día 18 de diciembre",
+        texto: "Viernes con mini-test rápido de Verdadero o Falso sobre nosotros.",
+        minijuego: {
+          tipo: "vf",
+          etiqueta: "🎯 Verdadero o Falso",
+          preguntas: [
+            {
+              pregunta: "Contigo hasta el plan más simple se convierte en un buen día.",
+              opciones: ["Verdadero", "Falso"],
+              correcta: 0
+            },
+            {
+              pregunta: "Hay algún día en el que no me acuerde de ti.",
+              opciones: ["Verdadero", "Falso"],
+              correcta: 1
+            }
+          ],
+          mensajeFinal: "¡100% confirmado! Eres mi persona favorita todos los días."
+        },
+        fraseFinal: "",
+        tipoMedia: "ninguno",
+        archivo: "",
+        cancionSpotify: "",
+        regaloFisico: false,
+        pistaRegalo: ""
+      },
+      {
+        dia: 19,
+        titulo: "Último sábado antes de Navidad",
+        texto: "Ya huele a Navidad y hoy volvemos a vernos. Aquí tienes tu sorpresa del día 19.",
+        fraseFinal: "",
+        tipoMedia: "foto",
+        archivo: "media/dia19.jpg",
+        cancionSpotify: "",
+        regaloFisico: true,
+        pistaRegalo: "Tu regalo físico de este sábado ya está listo. ¡Reclámalo cuando nos veamos!"
+      },
+      {
+        dia: 20,
+        titulo: "Día 20 de diciembre",
+        texto: "Tu mensaje personalizado para el día 20.",
+        fraseFinal: "",
+        tipoMedia: "ninguno",
+        archivo: "",
+        cancionSpotify: "",
+        regaloFisico: false,
+        pistaRegalo: ""
+      },
+      {
+        dia: 21,
+        titulo: "Día 21 de diciembre",
+        texto: "Tu mensaje personalizado para el día 21.",
+        fraseFinal: "",
+        tipoMedia: "foto",
+        fotos: ["media/dia21-1.jpg", "media/dia21-2.jpg", "media/dia21-3.jpg"],
+        archivo: "",
+        cancionSpotify: "",
+        regaloFisico: false,
+        pistaRegalo: ""
+      },
+      {
+        dia: 22,
+        titulo: "Día 22 de diciembre",
+        texto: "Tu mensaje personalizado para el día 22.",
+        fraseFinal: "",
+        tipoMedia: "foto",
+        fotos: ["media/dia22-1.jpg", "media/dia22-2.jpg"],
+        archivo: "",
+        cancionSpotify: "",
+        regaloFisico: false,
+        pistaRegalo: ""
+      },
+      {
+        dia: 23,
+        titulo: "Víspera de Nochebuena",
+        texto: "Solo queda un día para terminar el calendario. Tu mensaje especial del día 23.",
+        fraseFinal: "",
+        tipoMedia: "ninguno",
+        archivo: "",
+        cancionSpotify: "",
+        regaloFisico: false,
+        pistaRegalo: ""
+      },
+      {
+        dia: 24,
+        titulo: "¡Feliz Nochebuena, mi amor!",
+        texto: "Llegamos al final de estos 24 días. Gracias por compartir tu tiempo, tus risas y tu cariño conmigo. ¡Feliz Navidad!",
+        fraseFinal: "",
+        tipoMedia: "foto",
+        archivo: "media/dia24.jpg",
+        cancionSpotify: "",
+        regaloFisico: true,
+        pistaRegalo: "El broche final del calendario: tienes una última sorpresa especial esperándote."
+      }
+    ];
+
+    // =========================================================================
+    // LÓGICA DE LA APLICACIÓN
+    // =========================================================================
+
+    function loadStorageArray(key) {
+      try {
+        const raw = localStorage.getItem(key);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function loadStorageObject(key) {
+      try {
+        const raw = localStorage.getItem(key);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function enviarRespuestaFormspree({ dia, tipo, pregunta, respuesta }) {
+      if (!FORMSPREE_ENDPOINT) return;
+
+      const payload = {
+        dia: `Día ${dia} de diciembre`,
+        tipo: tipo,
+        pregunta: pregunta,
+        respuesta: respuesta,
+        fechaEnvio: new Date().toLocaleString("es-ES")
+      };
+
+      fetch(FORMSPREE_ENDPOINT, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        body: JSON.stringify(payload)
+      }).catch(() => {
+        // Si falla la red, no interrumpe la experiencia en la web
+      });
+    }
+
+    let previewMode = false;
+    let challengeTimerId = null;
+    let quickGameTimerId = null;
+    const STORAGE_KEY = "calendario_adviento_abiertos_2026";
+    const CHALLENGES_STORAGE_KEY = "calendario_adviento_retos_resueltos_2026";
+    const EXPIRED_CHALLENGES_STORAGE_KEY = "calendario_adviento_retos_caducados_2026";
+    const INTERACTIVE_STORAGE_KEY = "calendario_adviento_interactivo_2026";
+
+    let openedDays = loadStorageArray(STORAGE_KEY);
+    let solvedChallenges = loadStorageArray(CHALLENGES_STORAGE_KEY);
+    let expiredChallenges = loadStorageArray(EXPIRED_CHALLENGES_STORAGE_KEY);
+    let interactiveAnswers = loadStorageObject(INTERACTIVE_STORAGE_KEY);
+
+    const gridEl = document.getElementById("calendar-grid");
+    const dateLabelEl = document.getElementById("current-date-label");
+    const openedCounterEl = document.getElementById("opened-counter");
+    const modalBackdrop = document.getElementById("modal-backdrop");
+    const lockedModalBackdrop = document.getElementById("locked-modal-backdrop");
+    const memoriesModalBackdrop = document.getElementById("memories-modal-backdrop");
+    const toastEl = document.getElementById("toast");
+
+    function clearChallengeTimer() {
+      if (challengeTimerId !== null) {
+        clearInterval(challengeTimerId);
+        challengeTimerId = null;
+      }
+    }
+
+    function clearQuickGameTimer() {
+      if (quickGameTimerId !== null) {
+        clearInterval(quickGameTimerId);
+        quickGameTimerId = null;
+      }
+    }
+
+    function saveInteractiveDayData(day, patch) {
+      const current = interactiveAnswers[day] || {};
+      interactiveAnswers[day] = { ...current, ...patch };
+      localStorage.setItem(INTERACTIVE_STORAGE_KEY, JSON.stringify(interactiveAnswers));
+    }
+
+    function getCurrentDecemberDay() {
+      const now = new Date();
+      const month = now.getMonth(); // 11 = Diciembre
+      const day = now.getDate();
+      if (month === 11) {
+        return day;
+      }
+      return 0;
+    }
+
+    function normalizeAnswer(str) {
+      return (str || "")
+        .trim()
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+    }
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toastEl.classList.remove("show");
+      }, 3000);
+    }
+
+    function updateHeaderStats() {
+      const now = new Date();
+      const options = { day: "numeric", month: "long" };
+      dateLabelEl.textContent = "Hoy es " + now.toLocaleDateString("es-ES", options);
+      openedCounterEl.textContent = `${openedDays.length} / 24 abiertos`;
+    }
+
+    function openLockedModal(targetDay, currentDay) {
+      const line1 = document.getElementById("locked-modal-line1");
+      const line2 = document.getElementById("locked-modal-line2");
+
+      line1.innerHTML = `La casilla del <strong>${targetDay} de diciembre</strong> todavía está cerrada.`;
+
+      if (currentDay === 0) {
+        line2.innerHTML = `Aún no ha empezado diciembre. Vuelve el <strong>${targetDay} de diciembre</strong> para descubrirla.`;
+      } else {
+        const faltan = targetDay - currentDay;
+        if (faltan === 1) {
+          line2.innerHTML = `¡Ya queda muy poquito! Podrás abrirla <strong>mañana mismo</strong>.`;
+        } else {
+          line2.innerHTML = `¡Ya queda menos! Podrás abrirla dentro de <strong>${faltan} días</strong>.`;
+        }
+      }
+
+      lockedModalBackdrop.classList.add("open");
+    }
+
+    function renderCalendar() {
+      gridEl.innerHTML = "";
+      const currentDay = getCurrentDecemberDay();
+
+      DATOS_CALENDARIO.forEach((item) => {
+        const isUnlocked = previewMode || item.dia <= currentDay;
+        const isToday = !previewMode && item.dia === currentDay;
+        const isOpened = openedDays.includes(item.dia);
+
+        const card = document.createElement("div");
+        card.className = "day-card";
+        if (!isUnlocked) card.classList.add("locked");
+        if (isToday) card.classList.add("today");
+        if (isOpened) card.classList.add("opened");
+
+        let statusHtml = "";
+        if (!isUnlocked) {
+          statusHtml = `<span>🔒 Bloqueado</span>`;
+        } else if (isOpened) {
+          statusHtml = `<span>✨ Abierto</span>`;
+        } else if (isToday) {
+          statusHtml = `<span>⭐ ¡Toca hoy!</span>`;
+        } else {
+          statusHtml = `<span>💌 Abrir</span>`;
+        }
+
+        card.innerHTML = `
+          <div class="day-number">${item.dia}</div>
+          <div class="day-status">${statusHtml}</div>
+        `;
+
+        card.addEventListener("click", () => {
+          if (!isUnlocked) {
+            openLockedModal(item.dia, currentDay);
+            return;
+          }
+          openDayModal(item);
+        });
+
+        gridEl.appendChild(card);
+      });
+
+      updateHeaderStats();
+    }
+
+    function convertSpotifyToEmbed(url) {
+      if (!url) return null;
+      const match = url.match(/open\.spotify\.com\/(?:intl-[a-z]{2}\/)?(track|playlist|album)\/([a-zA-Z0-9]+)/);
+      if (match) {
+        return `https://open.spotify.com/embed/${match[1]}/${match[2]}?utm_source=generator&theme=0`;
+      }
+      return null;
+    }
+
+    function convertYoutubeToEmbed(url) {
+      if (!url) return null;
+      const regExp = /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
+      const match = url.match(regExp);
+      return match ? `https://www.youtube.com/embed/${match[1]}` : null;
+    }
+
+    function renderPolaroidPhotos(container, photoList, title) {
+      let currentIndex = 0;
+      const frame = document.createElement("div");
+      frame.className = "polaroid-frame";
+
+      function updatePhotoView() {
+        const src = photoList[currentIndex];
+        frame.innerHTML = "";
+
+        const img = document.createElement("img");
+        img.src = src;
+        img.alt = `${title} (${currentIndex + 1})`;
+        img.onerror = () => {
+          const err = document.createElement("div");
+          err.className = "media-error-box";
+          err.innerHTML = `⚠️ No se encuentra la imagen: <strong>${src}</strong>.<br>Revisa que el archivo esté en la carpeta <code>media</code> con el mismo nombre y extensión.`;
+          img.replaceWith(err);
+        };
+        frame.appendChild(img);
+
+        if (photoList.length > 1) {
+          const controls = document.createElement("div");
+          controls.className = "gallery-controls";
+
+          const prevBtn = document.createElement("button");
+          prevBtn.className = "gallery-btn";
+          prevBtn.textContent = "← Anterior";
+          prevBtn.onclick = () => {
+            currentIndex = (currentIndex - 1 + photoList.length) % photoList.length;
+            updatePhotoView();
+          };
+
+          const counter = document.createElement("span");
+          counter.className = "gallery-counter";
+          counter.textContent = `Foto ${currentIndex + 1} de ${photoList.length}`;
+
+          const nextBtn = document.createElement("button");
+          nextBtn.className = "gallery-btn";
+          nextBtn.textContent = "Siguiente →";
+          nextBtn.onclick = () => {
+            currentIndex = (currentIndex + 1) % photoList.length;
+            updatePhotoView();
+          };
+
+          controls.appendChild(prevBtn);
+          controls.appendChild(counter);
+          controls.appendChild(nextBtn);
+          frame.appendChild(controls);
+        }
+      }
+
+      updatePhotoView();
+      container.appendChild(frame);
+    }
+
+    function renderInteractiveBlocks(item) {
+      clearQuickGameTimer();
+      const container = document.getElementById("modal-interactive-container");
+      container.innerHTML = "";
+
+      const savedDay = interactiveAnswers[item.dia] || {};
+
+      // 1. Completa la historia / la frase
+      if (item.completaFrase && item.completaFrase.inicio) {
+        const card = document.createElement("div");
+        card.className = "interactive-card";
+
+        const badge = document.createElement("div");
+        badge.className = "interactive-badge";
+        badge.textContent = item.completaFrase.etiqueta || "✍️ Completa la frase";
+
+        const promptP = document.createElement("p");
+        promptP.className = "story-prompt";
+        promptP.textContent = `“${item.completaFrase.inicio}”`;
+
+        const textarea = document.createElement("textarea");
+        textarea.className = "story-textarea";
+        textarea.placeholder = item.completaFrase.placeholder || "Escribe aquí cómo sigue...";
+        textarea.value = savedDay.fraseUsuario || "";
+
+        const actions = document.createElement("div");
+        actions.className = "interactive-actions";
+
+        const saveBtn = document.createElement("button");
+        saveBtn.type = "button";
+        saveBtn.className = "interactive-save-btn";
+        saveBtn.textContent = savedDay.fraseUsuario ? "Actualizar mi respuesta" : "Guardar";
+
+        const statusSpan = document.createElement("span");
+        statusSpan.className = "interactive-status";
+        statusSpan.textContent = savedDay.fraseUsuario ? "✨ Guardado en nuestro álbum" : "";
+
+        const previewBox = document.createElement("div");
+        previewBox.className = "saved-story-preview";
+        if (savedDay.fraseUsuario) {
+          previewBox.textContent = `${item.completaFrase.inicio} ${savedDay.fraseUsuario}`;
+        } else {
+          previewBox.style.display = "none";
+        }
+
+        saveBtn.addEventListener("click", () => {
+          const val = textarea.value.trim();
+          if (!val) {
+            statusSpan.textContent = "Escribe algo antes de guardar.";
+            textarea.focus();
+            return;
+          }
+          saveInteractiveDayData(item.dia, {
+            fraseInicio: item.completaFrase.inicio,
+            fraseUsuario: val
+          });
+          enviarRespuestaFormspree({
+            dia: item.dia,
+            tipo: "Completa la frase",
+            pregunta: item.completaFrase.inicio,
+            respuesta: `${item.completaFrase.inicio} ${val}`
+          });
+          previewBox.textContent = `${item.completaFrase.inicio} ${val}`;
+          previewBox.style.display = "block";
+          saveBtn.textContent = "Actualizar mi respuesta";
+          statusSpan.textContent = "✨ Guardado en nuestro álbum";
+          showToast("Tu respuesta se ha guardado");
+        });
+
+        actions.appendChild(saveBtn);
+        actions.appendChild(statusSpan);
+
+        card.appendChild(badge);
+        card.appendChild(promptP);
+        card.appendChild(textarea);
+        card.appendChild(actions);
+        card.appendChild(previewBox);
+        container.appendChild(card);
+      }
+
+      // 2. Minijuegos y retos rápidos
+      if (item.minijuego) {
+        const mg = item.minijuego;
+        const card = document.createElement("div");
+        card.className = "interactive-card";
+
+        const badge = document.createElement("div");
+        badge.className = "interactive-badge";
+        badge.textContent = mg.etiqueta || "🎮 Minijuego del día";
+        card.appendChild(badge);
+
+        if (mg.tipo === "reto") {
+          const consigna = document.createElement("p");
+          consigna.className = "minigame-question";
+          consigna.textContent = mg.consigna || "¡Completa este reto rápido!";
+          card.appendChild(consigna);
+
+          const totalSeg = Number(mg.segundos) || 15;
+          let restante = totalSeg;
+          const yaCompletado = Boolean(savedDay.retoCompletado);
+
+          const timerBadge = document.createElement("div");
+          timerBadge.className = "quick-challenge-timer";
+          timerBadge.textContent = yaCompletado ? "✅ ¡Reto superado!" : `⏱️ ${restante}s`;
+          card.appendChild(timerBadge);
+
+          const resultBox = document.createElement("div");
+          resultBox.className = "minigame-result";
+          resultBox.textContent = mg.mensajeCompletado || "¡Reto conseguido!";
+          resultBox.style.display = yaCompletado ? "block" : "none";
+
+          if (!yaCompletado) {
+            const btnDone = document.createElement("button");
+            btnDone.type = "button";
+            btnDone.className = "interactive-save-btn";
+            btnDone.textContent = "¡Reto conseguido!";
+
+            quickGameTimerId = setInterval(() => {
+              restante--;
+              if (restante > 0) {
+                timerBadge.textContent = `⏱️ ${restante}s`;
+              } else {
+                clearQuickGameTimer();
+                timerBadge.textContent = "⏱️ ¡Tiempo! (Aún puedes marcarlo)";
+              }
+            }, 1000);
+
+            btnDone.addEventListener("click", () => {
+              clearQuickGameTimer();
+              saveInteractiveDayData(item.dia, { retoCompletado: true });
+              enviarRespuestaFormspree({
+                dia: item.dia,
+                tipo: "Reto rápido",
+                pregunta: mg.consigna || "Reto rápido",
+                respuesta: "¡Reto conseguido!"
+              });
+              timerBadge.textContent = "✅ ¡Reto superado!";
+              btnDone.style.display = "none";
+              resultBox.style.display = "block";
+              showToast("¡Reto completado!");
+            });
+
+            card.appendChild(document.createElement("br"));
+            card.appendChild(btnDone);
+          }
+
+          card.appendChild(resultBox);
+          container.appendChild(card);
+        } else if (Array.isArray(mg.preguntas) && mg.preguntas.length > 0) {
+          const sinCorrecta = Boolean(mg.sinCorrecta);
+          let step = savedDay.quizFinalizado ? mg.preguntas.length : 0;
+          let score = Number(savedDay.quizAciertos) || 0;
+          let respuestasElegidas = Array.isArray(savedDay.respuestasElegidas)
+            ? [...savedDay.respuestasElegidas]
+            : [];
+
+          const bodyWrap = document.createElement("div");
+          card.appendChild(bodyWrap);
+
+          function renderQuizStep() {
+            bodyWrap.innerHTML = "";
+
+            if (step >= mg.preguntas.length) {
+              const res = document.createElement("div");
+              res.className = "minigame-result";
+              if (sinCorrecta) {
+                res.innerHTML = `<strong>${mg.mensajeFinal || "¡Gracias por responder, mi amor!"}</strong>`;
+              } else {
+                res.innerHTML = `<strong>Resultado: ${score} / ${mg.preguntas.length}</strong><br>${mg.mensajeFinal || "¡Qué bien nos conocemos!"}`;
+              }
+
+              const retryBtn = document.createElement("button");
+              retryBtn.type = "button";
+              retryBtn.className = "interactive-save-btn";
+              retryBtn.style.marginTop = "0.75rem";
+              retryBtn.textContent = "Volver a responder";
+              retryBtn.addEventListener("click", () => {
+                step = 0;
+                score = 0;
+                respuestasElegidas = [];
+                renderQuizStep();
+              });
+
+              bodyWrap.appendChild(res);
+              bodyWrap.appendChild(retryBtn);
+              return;
+            }
+
+            const qObj = mg.preguntas[step];
+            const qTitle = document.createElement("p");
+            qTitle.className = "minigame-question";
+            qTitle.textContent = `${step + 1}/${mg.preguntas.length}. ${qObj.pregunta}`;
+            bodyWrap.appendChild(qTitle);
+
+            const optsWrap = document.createElement("div");
+            optsWrap.className = "minigame-options";
+
+            qObj.opciones.forEach((optText, idx) => {
+              const optBtn = document.createElement("button");
+              optBtn.type = "button";
+              optBtn.className = "minigame-option-btn";
+              optBtn.textContent = optText;
+
+              optBtn.addEventListener("click", () => {
+                const allBtns = optsWrap.querySelectorAll("button");
+                allBtns.forEach((b) => (b.disabled = true));
+
+                respuestasElegidas.push(`${qObj.pregunta} -> ${optText}`);
+
+                if (sinCorrecta) {
+                  optBtn.classList.add("correct");
+                } else if (idx === qObj.correcta) {
+                  optBtn.classList.add("correct");
+                  score++;
+                } else {
+                  optBtn.classList.add("wrong");
+                  if (allBtns[qObj.correcta]) {
+                    allBtns[qObj.correcta].classList.add("correct");
+                  }
+                }
+
+                setTimeout(() => {
+                  step++;
+                  if (step >= mg.preguntas.length) {
+                    saveInteractiveDayData(item.dia, {
+                      quizFinalizado: true,
+                      sinCorrecta: sinCorrecta,
+                      quizAciertos: score,
+                      quizTotal: mg.preguntas.length,
+                      respuestasElegidas: respuestasElegidas
+                    });
+                    enviarRespuestaFormspree({
+                      dia: item.dia,
+                      tipo: sinCorrecta ? "Preguntas libres" : (mg.tipo === "vf" ? "Verdadero o Falso" : "Minijuego test"),
+                      pregunta: mg.etiqueta || "Preguntas",
+                      respuesta: sinCorrecta
+                        ? respuestasElegidas.join(" | ")
+                        : `${score} / ${mg.preguntas.length} aciertos (${respuestasElegidas.join(" | ")})`
+                    });
+                  }
+                  renderQuizStep();
+                }, 700);
+              });
+
+              optsWrap.appendChild(optBtn);
+            });
+
+            bodyWrap.appendChild(optsWrap);
+          }
+
+          renderQuizStep();
+          container.appendChild(card);
+        }
+      }
+    }
+
+    function renderDayBody(item) {
+      clearChallengeTimer();
+      clearQuickGameTimer();
+
+      if (!previewMode && !openedDays.includes(item.dia)) {
+        openedDays.push(item.dia);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(openedDays));
+        renderCalendar();
+      }
+
+      if (item.dia === 24) {
+        launchConfetti();
+      }
+
+      const bodyContainer = document.getElementById("modal-body-container");
+      const challengeContainer = document.getElementById("modal-challenge-container");
+      challengeContainer.innerHTML = "";
+      bodyContainer.style.display = "block";
+
+      document.getElementById("modal-message").textContent = item.texto;
+
+      renderInteractiveBlocks(item);
+
+      const finalQuoteEl = document.getElementById("modal-final-quote");
+      if (item.fraseFinal && item.fraseFinal.trim() !== "") {
+        finalQuoteEl.textContent = `“${item.fraseFinal.trim()}”`;
+        finalQuoteEl.style.display = "block";
+      } else {
+        finalQuoteEl.textContent = "";
+        finalQuoteEl.style.display = "none";
+      }
+
+      const mediaContainer = document.getElementById("modal-media-container");
+      mediaContainer.innerHTML = "";
+
+      if (item.tipoMedia === "foto") {
+        const photoList = Array.isArray(item.fotos) && item.fotos.length > 0
+          ? item.fotos
+          : (item.archivo ? [item.archivo] : []);
+        if (photoList.length > 0) {
+          renderPolaroidPhotos(mediaContainer, photoList, item.titulo);
+        }
+      } else if (item.tipoMedia === "video" && item.archivo) {
+        const frame = document.createElement("div");
+        frame.className = "polaroid-frame";
+        const video = document.createElement("video");
+        video.src = item.archivo;
+        video.controls = true;
+        video.playsInline = true;
+        video.onerror = () => {
+          frame.innerHTML = `<div class="media-error-box">⚠️ No se encuentra el vídeo: <strong>${item.archivo}</strong>.</div>`;
+        };
+        frame.appendChild(video);
+        mediaContainer.appendChild(frame);
+      } else if (item.tipoMedia === "youtube" && item.archivo) {
+        const embedUrl = convertYoutubeToEmbed(item.archivo);
+        const frame = document.createElement("div");
+        frame.className = "polaroid-frame";
+        if (embedUrl) {
+          frame.innerHTML = `<iframe src="${embedUrl}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+        } else {
+          frame.innerHTML = `<div class="media-error-box">⚠️ El enlace de YouTube no parece válido: <strong>${item.archivo}</strong></div>`;
+        }
+        mediaContainer.appendChild(frame);
+      }
+
+      const giftBox = document.getElementById("modal-gift-box");
+      if (item.regaloFisico) {
+        giftBox.style.display = "flex";
+        document.getElementById("modal-gift-text").textContent = item.pistaRegalo || "¡Tienes un regalo físico esperando por ti!";
+      } else {
+        giftBox.style.display = "none";
+      }
+
+      const musicContainer = document.getElementById("modal-music-container");
+      musicContainer.innerHTML = "";
+      const spotifyEmbed = convertSpotifyToEmbed(item.cancionSpotify);
+      if (spotifyEmbed) {
+        musicContainer.innerHTML = `<iframe src="${spotifyEmbed}" width="100%" height="80" frameborder="0" allowtransparency="true" allow="encrypted-media"></iframe>`;
+      }
+    }
+
+    function openDayModal(item) {
+      clearChallengeTimer();
+      clearQuickGameTimer();
+      document.getElementById("modal-day-pill").textContent = `Día ${item.dia} de Diciembre`;
+      document.getElementById("modal-title").textContent = item.titulo;
+
+      const hasChallenge = Boolean(
+        item.retoPregunta &&
+        Array.isArray(item.respuestasValidas) &&
+        item.respuestasValidas.length > 0
+      );
+      const isSolved = solvedChallenges.includes(item.dia);
+      const isExpired = expiredChallenges.includes(item.dia);
+
+      const challengeContainer = document.getElementById("modal-challenge-container");
+      const bodyContainer = document.getElementById("modal-body-container");
+      challengeContainer.innerHTML = "";
+      document.getElementById("modal-music-container").innerHTML = "";
+
+      if (hasChallenge && !isSolved && !previewMode) {
+        bodyContainer.style.display = "none";
+
+        const unlockByChallenge = () => {
+          clearChallengeTimer();
+          expiredChallenges = expiredChallenges.filter((d) => d !== item.dia);
+          localStorage.setItem(EXPIRED_CHALLENGES_STORAGE_KEY, JSON.stringify(expiredChallenges));
+          if (!solvedChallenges.includes(item.dia)) {
+            solvedChallenges.push(item.dia);
+            localStorage.setItem(CHALLENGES_STORAGE_KEY, JSON.stringify(solvedChallenges));
+          }
+          renderDayBody(item);
+        };
+
+        if (isExpired) {
+          challengeContainer.innerHTML = `
+            <div class="challenge-box">
+              <div class="challenge-top-row">
+                <div class="challenge-label">🔒 Reto agotado · Día ${item.dia}</div>
+                <div class="timer-badge urgent">⏱️ 0s</div>
+              </div>
+              <p class="challenge-question">${item.retoPregunta}</p>
+              <p class="challenge-feedback">Uy que pena, se te acabó el tiempo. Que mal que no la sepas...</p>
+              <div class="secret-key-wrap">
+                <button type="button" id="secret-key-btn" class="secret-key-btn">Usar llave secreta</button>
+              </div>
+            </div>
+          `;
+
+          const secretKeyBtn = document.getElementById("secret-key-btn");
+          secretKeyBtn.addEventListener("click", () => {
+            const code = prompt("Introduce la llave secreta:");
+            if (code === CLAVE_LLAVE_SECRETA) {
+              unlockByChallenge();
+              showToast("Día desbloqueado con la llave secreta");
+            } else if (code !== null) {
+              showToast("Llave secreta incorrecta");
+            }
+          });
+
+          modalBackdrop.classList.add("open");
+          return;
+        }
+
+        const timeLimit = Number(item.tiempoLimiteSegundos) || 20;
+        let remaining = timeLimit;
+        let timedOut = false;
+
+        challengeContainer.innerHTML = `
+          <div class="challenge-box">
+            <div class="challenge-top-row">
+              <div class="challenge-label">🔐 Llave para abrir el día ${item.dia}</div>
+              <div id="challenge-timer" class="timer-badge">⏱️ ${remaining}s</div>
+            </div>
+            <p class="challenge-question">${item.retoPregunta}</p>
+            <div class="challenge-form">
+              <input
+                type="text"
+                id="challenge-answer-input"
+                class="challenge-input"
+                placeholder="Escribe tu respuesta..."
+                autocomplete="off"
+              />
+              <button type="button" id="challenge-submit-btn" class="challenge-btn">Abrir día</button>
+            </div>
+            <p id="challenge-feedback" class="challenge-feedback" aria-live="polite"></p>
+            <div class="secret-key-wrap">
+              <button type="button" id="secret-key-btn" class="secret-key-btn">Usar llave secreta</button>
+            </div>
+          </div>
+        `;
+
+        const normalizedValid = item.respuestasValidas.map(normalizeAnswer);
+        const inputEl = document.getElementById("challenge-answer-input");
+        const btnEl = document.getElementById("challenge-submit-btn");
+        const feedbackEl = document.getElementById("challenge-feedback");
+        const timerEl = document.getElementById("challenge-timer");
+        const secretKeyBtn = document.getElementById("secret-key-btn");
+
+        const handleTimeExpired = () => {
+          clearChallengeTimer();
+          timedOut = true;
+          if (!expiredChallenges.includes(item.dia)) {
+            expiredChallenges.push(item.dia);
+            localStorage.setItem(EXPIRED_CHALLENGES_STORAGE_KEY, JSON.stringify(expiredChallenges));
+          }
+          timerEl.textContent = "⏱️ 0s";
+          timerEl.classList.add("urgent");
+          inputEl.disabled = true;
+          btnEl.disabled = true;
+          feedbackEl.textContent = "Uy que pena, se te acabó el tiempo. Que mal que no la sepas...";
+        };
+
+        challengeTimerId = setInterval(() => {
+          remaining--;
+          if (remaining <= 5 && remaining > 0) {
+            timerEl.classList.add("urgent");
+          }
+          if (remaining <= 0) {
+            handleTimeExpired();
+          } else {
+            timerEl.textContent = `⏱️ ${remaining}s`;
+          }
+        }, 1000);
+
+        const checkChallenge = () => {
+          if (timedOut) {
+            feedbackEl.textContent = "Uy que pena, se te acabó el tiempo. Que mal que no la sepas...";
+            return;
+          }
+
+          const guess = normalizeAnswer(inputEl.value);
+          if (!guess) {
+            feedbackEl.textContent = "Escribe una respuesta antes de que acabe el tiempo.";
+            inputEl.focus();
+            return;
+          }
+
+          if (normalizedValid.includes(guess)) {
+            unlockByChallenge();
+          } else {
+            feedbackEl.textContent = "Casi, pero esa no es... ¡date prisa y piénsalo bien!";
+            inputEl.focus();
+          }
+        };
+
+        btnEl.addEventListener("click", checkChallenge);
+        inputEl.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") checkChallenge();
+        });
+
+        secretKeyBtn.addEventListener("click", () => {
+          const code = prompt("Introduce la llave secreta:");
+          if (code === CLAVE_LLAVE_SECRETA) {
+            unlockByChallenge();
+            showToast("Día desbloqueado con la llave secreta");
+          } else if (code !== null) {
+            showToast("Llave secreta incorrecta");
+          }
+        });
+
+        modalBackdrop.classList.add("open");
+        setTimeout(() => inputEl.focus(), 80);
+        return;
+      }
+
+      renderDayBody(item);
+      modalBackdrop.classList.add("open");
+    }
+
+    function openMemoriesModal() {
+      const listEl = document.getElementById("memories-list");
+      listEl.innerHTML = "";
+
+      const unlockedItems = DATOS_CALENDARIO.filter((item) => openedDays.includes(item.dia));
+
+      if (unlockedItems.length === 0) {
+        listEl.innerHTML = `<p class="modal-message" style="text-align:center; padding: 1.5rem 0;">Todavía no has abierto ninguna casilla. ¡Empieza hoy con el día que toque!</p>`;
+      } else {
+        unlockedItems.forEach((item) => {
+          const card = document.createElement("div");
+          card.className = "memory-item";
+
+          const firstPhoto = Array.isArray(item.fotos) && item.fotos.length > 0
+            ? item.fotos[0]
+            : (item.tipoMedia === "foto" ? item.archivo : "");
+
+          let thumbHtml = "";
+          if (firstPhoto) {
+            thumbHtml = `<img src="${firstPhoto}" alt="${item.titulo}" class="memory-thumb" onerror="this.style.display='none'">`;
+          }
+
+          const savedDay = interactiveAnswers[item.dia] || {};
+          let userNoteHtml = "";
+          if (savedDay.fraseUsuario) {
+            userNoteHtml = `<p class="memory-user-answer">✍️ <strong>Tu parte:</strong> ${savedDay.fraseInicio || ""} ${savedDay.fraseUsuario}</p>`;
+          } else if (savedDay.quizFinalizado) {
+            if (savedDay.sinCorrecta) {
+              userNoteHtml = `<p class="memory-user-answer">💌 <strong>Tus respuestas:</strong> Completadas</p>`;
+            } else {
+              userNoteHtml = `<p class="memory-user-answer">🎮 <strong>Minijuego:</strong> ${savedDay.quizAciertos}/${savedDay.quizTotal} aciertos</p>`;
+            }
+          } else if (savedDay.retoCompletado) {
+            userNoteHtml = `<p class="memory-user-answer">⚡ <strong>Reto rápido:</strong> ¡Conseguido!</p>`;
+          }
+
+          const quoteHtml = item.fraseFinal && item.fraseFinal.trim() !== ""
+            ? `<p class="memory-quote">“${item.fraseFinal.trim()}”</p>`
+            : "";
+
+          card.innerHTML = `
+            <div class="memory-item-header">
+              <span class="memory-day-tag">Día ${item.dia} de Diciembre ${item.regaloFisico ? "🎁" : ""}</span>
+              <button class="memory-open-btn" data-day="${item.dia}">Ver tarjeta</button>
+            </div>
+            <h4>${item.titulo}</h4>
+            ${thumbHtml}
+            <p>${item.texto}</p>
+            ${userNoteHtml}
+            ${quoteHtml}
+          `;
+
+          card.querySelector(".memory-open-btn").addEventListener("click", () => {
+            memoriesModalBackdrop.classList.remove("open");
+            openDayModal(item);
+          });
+
+          listEl.appendChild(card);
+        });
+      }
+
+      memoriesModalBackdrop.classList.add("open");
+    }
+
+    function closeAllModals() {
+      clearChallengeTimer();
+      clearQuickGameTimer();
+      modalBackdrop.classList.remove("open");
+      lockedModalBackdrop.classList.remove("open");
+      memoriesModalBackdrop.classList.remove("open");
+      document.getElementById("modal-media-container").innerHTML = "";
+      document.getElementById("modal-music-container").innerHTML = "";
+      document.getElementById("modal-challenge-container").innerHTML = "";
+      document.getElementById("modal-interactive-container").innerHTML = "";
+    }
+
+    document.getElementById("close-modal-btn").addEventListener("click", closeAllModals);
+    document.getElementById("close-locked-btn").addEventListener("click", closeAllModals);
+    document.getElementById("close-memories-btn").addEventListener("click", closeAllModals);
+    document.getElementById("open-memories-btn").addEventListener("click", openMemoriesModal);
+
+    [modalBackdrop, lockedModalBackdrop, memoriesModalBackdrop].forEach((backdrop) => {
+      backdrop.addEventListener("click", (e) => {
+        if (e.target === backdrop) closeAllModals();
+      });
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeAllModals();
+    });
+
+    // Modo Vista Previa
+    document.getElementById("toggle-preview-btn").addEventListener("click", () => {
+      const code = prompt("Introduce la clave de vista previa:");
+      if (code === CLAVE_VISTA_PREVIA) {
+        previewMode = true;
+        document.getElementById("admin-banner").classList.add("active");
+        renderCalendar();
+        showToast("Modo vista previa activado");
+      } else if (code !== null) {
+        showToast("Clave incorrecta");
+      }
+    });
+
+    document.getElementById("exit-admin-btn").addEventListener("click", () => {
+      previewMode = false;
+      document.getElementById("admin-banner").classList.remove("active");
+      renderCalendar();
+    });
+
+    // Nieve sutil
+    const canvas = document.getElementById("snow-canvas");
+    const ctx = canvas.getContext("2d");
+    let width = (canvas.width = window.innerWidth);
+    let height = (canvas.height = window.innerHeight);
+
+    // Confeti día 24
+    const confettiCanvas = document.getElementById("confetti-canvas");
+    const cCtx = confettiCanvas.getContext("2d");
+    confettiCanvas.width = width;
+    confettiCanvas.height = height;
+
+    window.addEventListener("resize", () => {
+      width = canvas.width = confettiCanvas.width = window.innerWidth;
+      height = canvas.height = confettiCanvas.height = window.innerHeight;
+    });
+
+    const flakes = Array.from({ length: 45 }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      r: Math.random() * 2.2 + 0.8,
+      d: Math.random() * 0.6 + 0.25
+    }));
+
+    function drawSnow() {
+      ctx.clearRect(0, 0, width, height);
+      ctx.fillStyle = "rgba(255, 248, 240, 0.45)";
+      ctx.beginPath();
+      flakes.forEach((f) => {
+        ctx.moveTo(f.x, f.y);
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      });
+      ctx.fill();
+      flakes.forEach((f) => {
+        f.y += f.d;
+        f.x += Math.sin(f.y * 0.01) * 0.3;
+        if (f.y > height) {
+          f.y = -5;
+          f.x = Math.random() * width;
+        }
+      });
+      requestAnimationFrame(drawSnow);
+    }
+
+    function launchConfetti() {
+      const colors = ["#d4af37", "#f3e5ab", "#fdf8f2", "#c84b59", "#ffffff"];
+      const pieces = Array.from({ length: 120 }, () => ({
+        x: Math.random() * width,
+        y: -20 - Math.random() * height * 0.4,
+        w: Math.random() * 8 + 5,
+        h: Math.random() * 5 + 3,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vy: Math.random() * 3 + 2,
+        vx: (Math.random() - 0.5) * 2.5,
+        rot: Math.random() * 360,
+        vrot: (Math.random() - 0.5) * 8
+      }));
+
+      let frames = 0;
+      function animateConfetti() {
+        cCtx.clearRect(0, 0, width, height);
+        pieces.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vrot;
+          cCtx.save();
+          cCtx.translate(p.x, p.y);
+          cCtx.rotate((p.rot * Math.PI) / 180);
+          cCtx.fillStyle = p.color;
+          cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          cCtx.restore();
+        });
+        frames++;
+        if (frames < 220) {
+          requestAnimationFrame(animateConfetti);
+        } else {
+          cCtx.clearRect(0, 0, width, height);
+        }
+      }
+      animateConfetti();
+    }
+
+    renderCalendar();
+    drawSnow();
+  </script>
+</body>
+</html>
